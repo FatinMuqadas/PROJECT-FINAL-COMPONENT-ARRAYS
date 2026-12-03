@@ -1,300 +1,47 @@
 # PROJECT-FINAL-COMPONENT-ARRAYS
-Extension of functional program using one-dimensional and two-dimensional arrays, passing arrays to functions, loops and linear search. Destination and activity data be stored in arrays. Every function feature is kept, and the program  works as one integrated application.
+# Smart Travel Planner (Arrays, Functions & Linear Search)
 
-#include <iostream>
-#include<string>
-#include<iomanip>
-using namespace std;
+A menu-driven, modular C++ console application built with functions, parallel 1D arrays, a 2D pricing matrix, and linear search. Users can explore destinations, look up destination-specific activity rates, plan customized trips, calculate itemized expenses, and evaluate total costs against their budget.
 
-int Travellers();
-int Days();
-void ViewDestination(string[], int[], int[], int[], int);
-int menuDisplay();
-int Accommodation(int, int, int, int[]);
-int Food(int, int, int, int[]);
-int Transport(int, int, int[]);
-int Activities(int, int, int[][5], int, int[], string[], string&);
-int Destination(string[], int[], int[], int[], int);
-int budget(int);
-void LookUpActivities(string[], string[], int[][5], int, int);
-int linearSearch(string[], int, string);
-void TripSummary(int, int, int, int, int, int, int, int, int, string[], string&);
-const int MAX_TRAVELLERS = 10;
-const int MAX_DAYS = 30;
+## Features
+* **4-Option Interactive Menu:** Plan a complete trip, view all destination rates, search specific activity prices, or exit cleanly with input validation across all prompts.
+* **Parallel Array Destination Catalog:** Stores base rates for **Murree**, **Hunza**, **Swat**, and **Naran** using parallel arrays for accommodation, round-trip transport, and daily meals.
+* **2D Activity Pricing Matrix:** Uses a `4x5` two-dimensional array (`activityCost[DESTINATION][ACTIVITIES]`) so activity prices dynamically adjust based on the chosen destination.
+* **Activity Cost Lookup (`linearSearch`):** Lets users search by destination name and activity name using linear search to check per-person rates before planning.
+* **Duplicate-Free Activity Selection:** Tracks selected activities via a state array (`selected[5]`) to prevent selecting the same activity twice during a trip.
+* **Automated Expense & Budget Analysis:** Calculates required rooms (`(travellers + 1) / 2`) and nights (`days - 1`), totals all expenses, and reports whether the trip is within or over budget in PKR.
 
-//main function body
-int main()
-{
-	cout << "Welcome to the Smart Travel Planner!" << endl;
-	int travellers, choice = 0, days, accommodation, food, transport, userbudget, destination, activities, total = 0;
-	int totalCost = 0;
-	string selectedActivities = " ";
-	const int DESTINATION = 4;
-	const int ACTIVITIES = 5;
-	string destinationNames[DESTINATION] = { "Murree", "Hunza", "Swat", "Naran" };
-	int accommodationRate[DESTINATION] = { 9000, 12000, 8000, 10000 };
-	int foodRate[DESTINATION] = { 3000,3000,2000,2500 };
-	int transportRate[DESTINATION] = { 4000, 15000, 6000,8000 };
-	string activityNames[ACTIVITIES] = { "SightSeeing", "Hiking", "Boating", "Museum", "Adventure" };
-	int activityCost[DESTINATION][ACTIVITIES] = { {500,1000,800,300,1500},{700,1200,1500,400,2000},{400, 900, 1000,350,1800},{600,1500,1200,300,2200} };
-	int selected[5] = { 0 };
-	do
-	{
-		choice = menuDisplay();
-		switch (choice)
-		{
-		case 1:
+## Destination & Activity Rates (PKR)
 
-			destination = Destination(destinationNames, accommodationRate, transportRate, foodRate, DESTINATION);// for destination
-			travellers = Travellers();//for number of travellers
-			days = Days();			// for the duration
-			accommodation = Accommodation(days, travellers, destination, accommodationRate); // for the rooms , nights and accommodation cost
-			food = Food(days, travellers, destination, foodRate);				// for food cost
-			transport = Transport(travellers, destination, transportRate);	// for transport cost
-			activities = Activities(travellers, destination, activityCost, ACTIVITIES, selected, activityNames, selectedActivities);				//for activities cost
-			totalCost = accommodation + food + transport + activities;		// total cost for the whole trip
-			userbudget = budget(totalCost);  // budget
-			TripSummary(travellers, destination, days, userbudget, accommodation, food, transport, activities, totalCost, destinationNames, selectedActivities);
+### Base Destination Rates
+| Destination | Accommodation (per room/night) | Transport (per person, return) | Food (per person/day) |
+| :--- | :---: | :---: | :---: |
+| **Murree** | Rs. 9,000 | Rs. 4,000 | Rs. 3,000 |
+| **Hunza** | Rs. 12,000 | Rs. 15,000 | Rs. 3,000 |
+| **Swat** | Rs. 8,000 | Rs. 6,000 | Rs. 2,000 |
+| **Naran** | Rs. 10,000 | Rs. 8,000 | Rs. 2,500 |
 
-			break;
-		case 2:
-			ViewDestination(destinationNames, accommodationRate, transportRate, foodRate, DESTINATION);  // it will display the menu and return to main
-			break;
-		case 3:
-			LookUpActivities(destinationNames, activityNames, activityCost, DESTINATION, ACTIVITIES);
-			break;
-		case 4:
-			cout << "Thank you for using the Smart Travel Planner!" << endl;
-			exit(0);
-			break;
-		default:
-			cout << "Invalid choice. Please try again." << endl;
-			break;
+### Destination-Specific Activity Rates (per person)
+| Destination | SightSeeing | Hiking | Boating | Museum | Adventure |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Murree** | Rs. 500 | Rs. 1,000 | Rs. 800 | Rs. 300 | Rs. 1,500 |
+| **Hunza** | Rs. 700 | Rs. 1,200 | Rs. 1,500 | Rs. 400 | Rs. 2,000 |
+| **Swat** | Rs. 400 | Rs. 900 | Rs. 1,000 | Rs. 350 | Rs. 1,800 |
+| **Naran** | Rs. 600 | Rs. 1,500 | Rs. 1,200 | Rs. 300 | Rs. 2,200 |
 
-		}
-	} while (choice != 4);
-	return 0;
-}
+## Program Architecture (Functions)
+* `menuDisplay()` — Displays the 4-option main menu and validates user selection (`1–4`).
+* `ViewDestination()` & `Destination()` — Displays parallel array destination rates and validates destination choice.
+* `Travellers()` & `Days()` — Validates traveller count (`1–10`) and trip duration (`1–30` days).
+* `Accommodation()`, `Food()`, `Transport()` — Computes individual expense categories from destination rate arrays.
+* `Activities()` — Displays destination-specific activity prices from the 2D array, prevents duplicate picks, and scales cost by traveller count.
+* `LookUpActivities()` & `linearSearch()` — Searches `destinationNames[]` and `activityNames[]` to retrieve exact activity rates from `activityCost[][]`.
+* `budget()` & `TripSummary()` — Validates user budget, displays itemized expenses, and prints the remaining or exceeded PKR balance.
 
-int menuDisplay()
-{
-	int choice;
-	cout << "Please select an option:" << endl;
-	cout << "1. Plan a trip" << endl;
-	cout << "2. View available destinations" << endl;
-	cout << "3. Look up Activitiy Cost" << endl;
-	cout << "4. Exit" << endl;
-	cin >> choice;
-	while (choice > 4 || choice < 1)
-	{
-		cout << "invalid choice. please enter again" << endl;
-		cin >> choice;
-	}
-	return choice;
-}
+## How to Run
+1. Save the source file as `SmartTravelPlanner.cpp` (rename from `final project.cpp.txt` if needed).
+2. Open it in **Visual Studio** or compile using `g++`:
+   ```bash
+   g++ SmartTravelPlanner.cpp -o SmartTravelPlanner
+   ./SmartTravelPlanner
 
-int Destination(string destinationNames[], int accommodationRate[], int transportRate[], int foodRate[], int DESTINATION)    // choosing a destinantion and then validation
-{
-	int destination;
-	ViewDestination(destinationNames, accommodationRate, transportRate, foodRate, DESTINATION);
-	cout << " Choose a destination:" << endl;
-
-	cin >> destination;
-	while (destination < 1 || destination > 4)
-	{
-		cout << "Error! Choose your destination again(1-4): ";
-		cin >> destination;
-	}
-
-	return destination;
-}
-
-void ViewDestination(string destinationNames[], int accommodationRate[], int transportRate[], int foodRate[], int DESTINATION)			// displaying the places for planning a tripp
-{
-	for (int i = 0; i < DESTINATION; i++)
-	{
-		cout << i + 1 << ". " << destinationNames[i] << endl;
-		cout << "Accommodation: " << accommodationRate[i] << endl;
-		cout << "Transport: " << transportRate[i] << endl;
-		cout << "Food: " << foodRate[i] << endl;
-	}
-}
-
-int Travellers()			 //it willl validate the travelers number
-{
-	int travellers;
-	cout << "Enter the number of travellers (1-10): ";
-	cin >> travellers;
-	while (travellers < 1 || travellers > MAX_TRAVELLERS)
-	{
-		cout << "Error!Enter number of travellers  again(1-10): ";
-		cin >> travellers;
-	}
-	return travellers;
-}
-
-int Days()			// it will validate the duration
-{
-	int days;
-	cout << "Enter the number of days you want to spend (1-30): ";
-	cin >> days;
-	while (days < 1 || days > MAX_DAYS) {
-		cout << "Error! Enter trip duration in days again(1-30): ";
-		cin >> days;
-	}
-	return days;
-}
-
-int Accommodation(int days, int travellers, int destination, int accommodationRate[])		// accommodation rates according to the destinantion rate
-{
-	int  accommodationcost = 0, rooms = 0, nights = 0;
-
-	rooms = (travellers + 1) / 2;
-	nights = days - 1;
-
-	accommodationcost = rooms * nights * accommodationRate[destination - 1];
-	return accommodationcost;
-}
-
-int Food(int days, int travellers, int destination, int foodRate[])    // rate of food acc to the destination rate
-{
-	int  foodcost;
-	foodcost = travellers * days * foodRate[destination - 1];
-	return foodcost;
-}
-
-int Transport(int travellers, int destination, int transportRate[])    // transport rate acc to the destination
-{
-	int  transportcost;
-	transportcost = travellers * transportRate[destination - 1];
-	return transportcost;
-}
-
-int Activities(int travellers, int destination, int activityCost[][5], int ACTIVITIES, int selected[], string activityNames[], string& selectedActivities)				//it will add activities
-{
-
-	int activities = 0, activitiesCost = 0;
-	selectedActivities = " ";
-	for (int i = 0; i < ACTIVITIES; i++)
-	{
-		cout << i + 1 << " " << activityNames[i];
-
-		cout << "Rs. " << activityCost[destination - 1][i] << endl;
-	}
-	do
-	{
-		cout << "Choose an activity (1-" << ACTIVITIES << "). Enter 0 to finish: ";
-		cin >> activities;
-		if (activities == 0)
-		{
-			break;
-		}
-		if (activities < 1 || activities > ACTIVITIES)
-		{
-			cout << "Invalid choice!" << endl;
-			continue;
-		}
-		int selection = activities - 1;
-
-		if (selected[selection] == 0)
-		{
-			selected[selection] = 1;
-
-			activitiesCost += activityCost[destination - 1][selection];
-
-			selectedActivities += activityNames[selection];
-			selectedActivities += " ";
-		}
-		else
-		{
-			cout << "You already selected this activity!" << endl;
-		}
-	} while (activities != 0);
-	if (selectedActivities == " ")
-	{
-		selectedActivities = "None";
-	}
-
-	return activitiesCost * travellers;
-
-}
-
-int budget(int totalCost)       //it will ask about the budget
-{
-	int userBudget;
-	cout << "Enter your budget: ";
-	cin >> userBudget;
-
-	while (userBudget <= 0)
-	{
-		cout << "Error! Enter budget again: ";
-		cin >> userBudget;
-	}
-
-	return userBudget;
-}
-void TripSummary(int travellers, int destination, int days, int userbudget, int accommodation, int food, int transport, int activities, int totalCost, string destinationNames[], string& selectedActivities)
-{
-	cout << "Destination : " << destinationNames[destination - 1] << endl;
-	cout << "Number of travellers are : " << travellers << endl;
-	cout << "Duration: " << days << " days " << endl;
-	cout << " Selected activities are : " << selectedActivities << endl;
-	cout << "Accommodations :Rs " << accommodation << endl;
-	cout << "Food expenses :Rs " << food << endl;
-	cout << "Transport expenses :Rs " << transport << endl;
-	cout << "Activities expenses :Rs " << activities << endl;
-	cout << "total budget is " << totalCost << endl;
-	cout << "Budget entered: Rs " << userbudget << endl;
-
-	if (totalCost <= userbudget) // tells if it is overbudget or not
-	{
-		cout << "WITHIN BUDGET - remaining PKR " << (userbudget - totalCost) << endl;
-	}
-	else
-	{
-		cout << "OVER BUDGET - exceeded by PKR " << (totalCost - userbudget) << endl;
-	}
-
-
-}
-void LookUpActivities(string destinationNames[], string activityNames[], int activityCost[][5],
-	int destinations, int ACTIVITIES)
-{
-	string activity, destination;
-	cout << "Enter destination name : ";
-	cin >> destination;
-	int row = linearSearch(destinationNames, destinations, destination);
-
-	if (row == -1)
-	{
-		cout << "Destination not found!" << endl;
-		return;
-	}
-
-	cout << "Enter activity name: ";
-	cin >> activity;
-
-	int column = linearSearch(activityNames, ACTIVITIES, activity);
-
-	if (column == -1)
-	{
-		cout << "Activity not found!" << endl;
-		return;
-	}
-
-	cout << "Rate: Rs. "
-		<< activityCost[row][column]
-		<< " per person" << endl;
-}
-int linearSearch(string activityName[], int ACTIVITIES, string activity)
-{
-	for (int i = 0; i < ACTIVITIES; i++)
-	{
-		if (activityName[i] == activity)
-		{
-			return i;
-		}
-	}
-	return -1;
-
-}
